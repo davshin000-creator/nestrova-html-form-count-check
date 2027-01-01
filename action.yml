@@ -1,0 +1,20 @@
+name: 'Nestrova HTML Form Count Check'
+description: 'Compare form and required-control counts in two local HTML files'
+inputs:
+  baseline:
+    description: 'Baseline HTML path relative to workspace'
+    required: true
+  candidate:
+    description: 'Candidate HTML path relative to workspace'
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        BASELINE: ${{ inputs.baseline }}
+        CANDIDATE: ${{ inputs.candidate }}
+      run: python3 -I "$GITHUB_ACTION_PATH/check.py" "$GITHUB_WORKSPACE" "$BASELINE" "$CANDIDATE"
+branding:
+  icon: check-square
+  color: blue
