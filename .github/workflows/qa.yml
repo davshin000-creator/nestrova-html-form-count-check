@@ -1,0 +1,31 @@
+name: Limited action QA
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Create synthetic fixtures
+        shell: bash
+        run: |
+          printf '<form><input required></form>' > baseline.html
+          printf '<form><input required></form>' > candidate.html
+          printf '<form></form>' > changed.html
+      - name: Matching counts
+        uses: ./
+        with:
+          baseline: baseline.html
+          candidate: candidate.html
+      - name: Check expected difference and invalid input
+        shell: bash
+        run: |
+          set +e
+          python3 -I check.py "$GITHUB_WORKSPACE" baseline.html changed.html
+          changed=$?
+          python3 -I check.py "$GITHUB_WORKSPACE" baseline.html missing.html
+          invalid=$?
+          test "$changed" = 1 && test "$invalid" = 2
